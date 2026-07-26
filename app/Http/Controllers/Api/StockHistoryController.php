@@ -9,12 +9,18 @@ use App\Models\Item;
 
 class StockHistoryController extends Controller
 {
-
-
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil riwayat stok terbaru, lengkap dengan data barangnya
-        $history = StockHistory::with('item')->latest()->get();
+        // 1. Buat query dasar
+        $query = StockHistory::with('item')->latest();
+
+        // 2. Cek apakah ada query parameter 'user_id'
+        if ($request->has('user_id') && $request->user_id != null) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        // 3. Ambil data hasil query
+        $history = $query->get();
         
         return response()->json([
             'success' => true,
@@ -22,6 +28,7 @@ class StockHistoryController extends Controller
             'data'    => $history
         ], 200);
     }
+
     public function store(Request $request)
     {
         // 1. Validasi Input
@@ -89,8 +96,8 @@ class StockHistoryController extends Controller
             'success' => true,
             'message' => 'Stok keluar berhasil dicatat!',
             'data'    => [
-                'history'    => $stockHistory,
-                'item_name'  => $item->name,
+                'history'            => $stockHistory,
+                'item_name'          => $item->name,
                 'total_stok_sekarang' => $item->stock
             ]
         ], 201);
